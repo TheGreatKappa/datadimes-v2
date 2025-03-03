@@ -8,7 +8,14 @@ export const AuthButton = () => {
   return (
     <>
       <SignedIn>
-        <UserButton>
+        <UserButton
+          appearance={{
+            elements: {
+              avatarBox: "focus:ring-0 focus:ring-offset-0 focus:outline-none",
+              userButtonTrigger: "focus:ring-0 focus:outline-none",
+            },
+          }}
+        >
           <UserButton.MenuItems>
             <UserButton.Link
               label="My Predictions"

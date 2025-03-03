@@ -1,31 +1,45 @@
+"use client";
+
 import { AuthButton } from "@/modules/auth/ui/components/auth-button";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
+import { Menu, X } from "lucide-react";
 
 export const HomeNavbar = () => {
-  return (
-    <nav className="fixed top-0 left-0 right-0 h-16 bg-white flex items-center px-2 pr-5 z-50">
-      <div className="flex items-center gap-4 w-full">
-        {/*Menu and logo*/}
-        <div className="flex items-center flex-shrink-0">
-          <Link href="/">
-            <div className="p-4 flex items-center gap-1">
-              <span
-                role="img"
-                aria-label="American Football"
-                className="text-2xl"
-              >
-                🏈
-              </span>
-              <p className="text-xl font-semibold tracking-tight">DataDimes</p>
-            </div>
-          </Link>
-        </div>
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-        <div className="flex-1 flex justify-center">
-          <ul className="flex items-center space-x-2">
-            {["Matches", "Leaderboard", "Predictions", "Data"].map(
-              (item, index) => (
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const navItems = ["Matches", "Leaderboard", "Predictions", "Data"];
+
+  return (
+    <>
+      <nav className="fixed top-0 left-0 right-0 h-16 bg-white flex items-center px-2 pr-5 z-50 shadow-sm">
+        <div className="container mx-auto grid grid-cols-3 w-full">
+          {/* Logo - Left column */}
+          <div className="flex items-center">
+            <Link href="/">
+              <div className="p-4 flex items-center gap-1">
+                <span
+                  role="img"
+                  aria-label="American Football"
+                  className="text-2xl"
+                >
+                  🏈
+                </span>
+                <p className="text-xl font-semibold tracking-tight">
+                  DataDimes
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Nav items - Middle column (hidden on mobile) */}
+          <div className="hidden md:flex justify-center">
+            <ul className="flex items-center space-x-2">
+              {navItems.map((item, index) => (
                 <React.Fragment key={item}>
                   {index > 0 && <span className="text-gray-300">|</span>}
                   <li>
@@ -37,15 +51,52 @@ export const HomeNavbar = () => {
                     </Link>
                   </li>
                 </React.Fragment>
-              )
-            )}
-          </ul>
-        </div>
+              ))}
+            </ul>
+          </div>
 
-        <div className="flex-shrink-0 items-center flex gap-4">
-          <AuthButton />
+          {/* Auth button - Right column (hidden on mobile) */}
+          <div className="hidden md:flex justify-end">
+            <AuthButton />
+          </div>
+
+          {/* Hamburger menu (visible only on mobile) */}
+          <div className="col-span-2 flex md:hidden justify-end items-center">
+            <button
+              onClick={toggleMobileMenu}
+              className="p-2 rounded-md text-gray-600 hover:bg-gray-100"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile menu */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 bg-white z-40 pt-16 md:hidden">
+          <div className="container mx-auto p-4">
+            <ul className="flex flex-col space-y-4">
+              {navItems.map((item) => (
+                <li key={item} className="border-b border-gray-100 pb-2">
+                  <Link
+                    href={`/${item.toLowerCase()}`}
+                    className="text-gray-600 hover:text-gray-900 block px-3 py-2 text-lg"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    {item}
+                  </Link>
+                </li>
+              ))}
+              <li className="pt-4">
+                <div className="px-3">
+                  <AuthButton />
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
