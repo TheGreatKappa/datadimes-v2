@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -16,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { HeartIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useUser } from "@clerk/nextjs";
 import { trpc } from "@/trpc/client";
@@ -41,7 +39,6 @@ export const FavoriteTeamModal = ({
 }) => {
   const [teams, setTeams] = useState<Team[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
   const { user } = useUser();
 
   // Fetch teams using your trpc client pattern
@@ -91,17 +88,9 @@ export const FavoriteTeamModal = ({
     updateFavoriteTeam({ teamId: selectedTeamId });
   };
 
+  // Only render the Dialog when open is true
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className="flex items-center space-x-2 w-full justify-start"
-        >
-          <HeartIcon className="size-4" />
-          <span>Favorite Team</span>
-        </Button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Choose Your Favorite Team</DialogTitle>

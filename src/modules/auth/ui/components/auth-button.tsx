@@ -34,9 +34,6 @@ export const AuthButton = () => {
             <UserButton.Action label="manageAccount" />
           </UserButton.MenuItems>
         </UserButton>
-        {isModalOpen && (
-          <FavoriteTeamModal open={isModalOpen} setOpen={setIsModalOpen} />
-        )}
       </SignedIn>
       <SignedOut>
         <SignInButton mode="modal">
@@ -49,6 +46,9 @@ export const AuthButton = () => {
           </Button>
         </SignInButton>
       </SignedOut>
+      {isModalOpen && (
+        <FavoriteTeamModal open={isModalOpen} setOpen={setIsModalOpen} />
+      )}
     </>
   );
 };
