@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Lora } from "next/font/google";
 import { TRPCProvider } from "@/trpc/client";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const lora = Lora({
@@ -26,6 +27,7 @@ export default function RootLayout({
       <html lang="en">
         <body className={`${lora.className} antialiased`}>
           <TRPCProvider>{children}</TRPCProvider>
+          <Toaster />
         </body>
       </html>
     </ClerkProvider>

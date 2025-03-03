@@ -1,10 +1,14 @@
 "use client";
 
-import { UserCircleIcon, TrendingUpDownIcon } from "lucide-react";
+import { UserCircleIcon, TrendingUpDownIcon, ShieldIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserButton, SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { FavoriteTeamModal } from "@/components/favourite-team-modal";
+import { useState } from "react";
 
 export const AuthButton = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <>
       <SignedIn>
@@ -22,9 +26,17 @@ export const AuthButton = () => {
               href="/predictions"
               labelIcon={<TrendingUpDownIcon className="size-4" />}
             />
+            <UserButton.Action
+              label="Favourite Team"
+              labelIcon={<ShieldIcon className="size-4" />}
+              onClick={() => setIsModalOpen(true)}
+            />
             <UserButton.Action label="manageAccount" />
           </UserButton.MenuItems>
         </UserButton>
+        {isModalOpen && (
+          <FavoriteTeamModal open={isModalOpen} setOpen={setIsModalOpen} />
+        )}
       </SignedIn>
       <SignedOut>
         <SignInButton mode="modal">

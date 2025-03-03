@@ -12,7 +12,7 @@ export const HomeNavbar = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  const navItems = ["Matches", "Leaderboard", "Predictions", "Data"];
+  const navItems = ["Matches", "Predictions", "Data"];
 
   return (
     <>
@@ -56,7 +56,7 @@ export const HomeNavbar = () => {
           </div>
 
           {/* Auth button - Right column (hidden on mobile) */}
-          <div className="hidden md:flex justify-end">
+          <div className="hidden md:flex justify-end items-center">
             <AuthButton />
           </div>
 
