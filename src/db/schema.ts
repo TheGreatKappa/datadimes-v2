@@ -44,6 +44,40 @@ export const teams = pgTable("teams", {
   stadium: varchar("stadium", { length: 100 }).notNull(),
 });
 
+export const matches = pgTable(
+  "matches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    homeTeamId: integer("home_team_id")
+      .notNull()
+      .references(() => teams.id),
+    awayTeamId: integer("away_team_id")
+      .notNull()
+      .references(() => teams.id),
+    week: integer("week").notNull(),
+    date: timestamp("date").notNull(),
+    stadium: varchar("stadium", { length: 100 }),
+    city: varchar("city", { length: 100 }),
+    status: varchar("status", { length: 20 }).notNull().default("scheduled"), // scheduled, in_progress, completed
+    homeScore: integer("home_score"),
+    awayScore: integer("away_score"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.homeTeamId],
+      foreignColumns: [teams.id],
+      name: "match_home_team_fk",
+    }),
+    foreignKey({
+      columns: [t.awayTeamId],
+      foreignColumns: [teams.id],
+      name: "match_away_team_fk",
+    }),
+  ]
+);
+
 export const usersRelations = relations(users, ({ one }) => ({
   favoriteTeam: one(teams, {
     fields: [users.favoriteTeamId],
@@ -53,4 +87,17 @@ export const usersRelations = relations(users, ({ one }) => ({
 
 export const teamsRelations = relations(teams, ({ many }) => ({
   users: many(users),
+}));
+
+export const matchesRelations = relations(matches, ({ one }) => ({
+  homeTeam: one(teams, {
+    fields: [matches.homeTeamId],
+    references: [teams.id],
+    relationName: "homeTeam",
+  }),
+  awayTeam: one(teams, {
+    fields: [matches.awayTeamId],
+    references: [teams.id],
+    relationName: "awayTeam",
+  }),
 }));

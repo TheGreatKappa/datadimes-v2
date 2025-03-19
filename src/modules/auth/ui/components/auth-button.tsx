@@ -21,11 +21,6 @@ export const AuthButton = () => {
           }}
         >
           <UserButton.MenuItems>
-            <UserButton.Link
-              label="My Predictions"
-              href="/predictions"
-              labelIcon={<TrendingUpDownIcon className="size-4" />}
-            />
             <UserButton.Action
               label="Favourite Team"
               labelIcon={<ShieldIcon className="size-4" />}
