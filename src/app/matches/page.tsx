@@ -38,7 +38,6 @@ export default function MatchesPage() {
       { enabled: !!userId }
     );
 
-  // Use favoriteMatches if the user is logged in, otherwise use regular matches.
   const displayedMatches = userId ? favoriteMatches : matches;
 
   const displayStadium = (match: any) =>

@@ -12,7 +12,7 @@ export const HomeNavbar = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  const navItems = ["Matches", "Predictions", "Data"];
+  const navItems = ["Matches", "Predictions", "Standings", "Data"];
 
   return (
     <>
