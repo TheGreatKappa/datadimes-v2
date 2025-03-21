@@ -14,6 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
 import { useAuth } from "@clerk/nextjs";
+import { Heart } from "lucide-react";
 
 interface MatchesMainViewProps {
   defaultWeek?: number;
@@ -23,6 +24,12 @@ export const MatchesMainView = ({ defaultWeek }: MatchesMainViewProps) => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { userId } = useAuth();
+
+  const { data: userProfile } = trpc.users.getProfile.useQuery(undefined, {
+    enabled: !!userId,
+  });
+
+  const favoriteTeamId = userProfile?.favoriteTeamId;
 
   const weekParam = searchParams.get("week");
   const [selectedWeek, setSelectedWeek] = useState<number | undefined>(
@@ -107,8 +114,16 @@ export const MatchesMainView = ({ defaultWeek }: MatchesMainViewProps) => {
                 </CardHeader>
                 <CardContent className="pt-4">
                   <div className="grid grid-cols-3 items-center gap-2">
-                    <div className="text-right font-semibold">
-                      {match.homeTeam.name}
+                    <div className="flex items-center justify-end gap-1">
+                      <span className="font-semibold">
+                        {match.homeTeam.name}
+                      </span>
+                      {favoriteTeamId === match.homeTeam.id && (
+                        <Heart
+                          className="h-4 w-4 fill-red-500 text-red-500"
+                          aria-label="Favorite team"
+                        />
+                      )}
                     </div>
                     <div className="flex justify-center">
                       {match.status === "completed" ? (
@@ -125,7 +140,17 @@ export const MatchesMainView = ({ defaultWeek }: MatchesMainViewProps) => {
                         </div>
                       )}
                     </div>
-                    <div className="font-semibold">{match.awayTeam.name}</div>
+                    <div className="flex items-center gap-1">
+                      {favoriteTeamId === match.awayTeam.id && (
+                        <Heart
+                          className="h-4 w-4 fill-red-500 text-red-500"
+                          aria-label="Favorite team"
+                        />
+                      )}
+                      <span className="font-semibold">
+                        {match.awayTeam.name}
+                      </span>
+                    </div>
                   </div>
                   <div className="mt-2 text-center text-xs text-muted-foreground">
                     {displayStadium(match)} • {displayCity(match)}
