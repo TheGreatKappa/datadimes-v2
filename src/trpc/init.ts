@@ -12,7 +12,12 @@ export const createTRPCContext = cache(async () => {
    * @see: https://trpc.io/docs/server/context
    */
   const { userId } = await auth();
-  return { clerkUserId: userId };
+
+  return {
+    clerkUserId: userId,
+    db,
+    auth: { userId },
+  };
 });
 
 export type Context = Awaited<ReturnType<typeof createTRPCContext>>;

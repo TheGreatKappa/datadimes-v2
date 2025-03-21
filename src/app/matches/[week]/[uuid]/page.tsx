@@ -14,12 +14,18 @@ export default async function MatchDetailPage({
   params,
 }: MatchDetailPageProps) {
   try {
-    // Prefetch the match data on the server
-    await trpc.matches.getMatchById.prefetch({ id: params.uuid });
+    // First await the params before using them
+    const resolvedParams = await Promise.resolve(params);
+
+    // Then use the resolved params
+    await trpc.matches.getMatchById.prefetch({ id: resolvedParams.uuid });
 
     return (
       <HydrateClient>
-        <MatchesSingularView matchId={params.uuid} weekNumber={params.week} />
+        <MatchesSingularView
+          matchId={resolvedParams.uuid}
+          weekNumber={resolvedParams.week}
+        />
       </HydrateClient>
     );
   } catch (error) {

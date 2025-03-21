@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
+import { HydrateClient } from "@/trpc/server";
+import { CommentSection } from "@/modules/comments/ui/sections/comment-section";
 
 interface MatchesSingularViewProps {
   matchId: string;
@@ -124,6 +126,10 @@ export const MatchesSingularView = async ({
             </div>
           </div>
         </div>
+        {/* Comments Section */}
+        <HydrateClient>
+          <CommentSection matchId={matchId} />
+        </HydrateClient>
       </div>
     );
   } catch (error) {

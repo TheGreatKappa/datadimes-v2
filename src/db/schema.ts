@@ -78,18 +78,72 @@ export const matches = pgTable(
   ]
 );
 
-export const usersRelations = relations(users, ({ one }) => ({
+export const comments = pgTable(
+  "comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    content: text("content").notNull(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references(() => comments.id, {
+      onDelete: "cascade",
+    }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.matchId],
+      foreignColumns: [matches.id],
+      name: "comment_match_fk",
+    }),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "comment_user_fk",
+    }),
+    foreignKey({
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+      name: "comment_parent_fk",
+    }),
+  ]
+);
+
+export const commentsRelations = relations(comments, ({ one, many }) => ({
+  match: one(matches, {
+    fields: [comments.matchId],
+    references: [matches.id],
+  }),
+  user: one(users, {
+    fields: [comments.userId],
+    references: [users.id],
+  }),
+  parent: one(comments, {
+    fields: [comments.parentId],
+    references: [comments.id],
+    relationName: "parentComment",
+  }),
+  replies: many(comments, { relationName: "parentComment" }),
+}));
+
+export const usersRelations = relations(users, ({ one, many }) => ({
   favoriteTeam: one(teams, {
     fields: [users.favoriteTeamId],
     references: [teams.id],
   }),
+  comments: many(comments),
 }));
 
 export const teamsRelations = relations(teams, ({ many }) => ({
   users: many(users),
 }));
 
-export const matchesRelations = relations(matches, ({ one }) => ({
+export const matchesRelations = relations(matches, ({ one, many }) => ({
   homeTeam: one(teams, {
     fields: [matches.homeTeamId],
     references: [teams.id],
@@ -100,4 +154,5 @@ export const matchesRelations = relations(matches, ({ one }) => ({
     references: [teams.id],
     relationName: "awayTeam",
   }),
+  comments: many(comments),
 }));

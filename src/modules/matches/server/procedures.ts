@@ -23,7 +23,7 @@ export const matchesRouter = createTRPCRouter({
         ? eq(matches.week, input.week)
         : undefined;
 
-      const allMatches = await db.query.matches.findMany({
+      const allMatches = await ctx.db.query.matches.findMany({
         where: whereClause,
         with: {
           homeTeam: true,
@@ -89,8 +89,8 @@ export const matchesRouter = createTRPCRouter({
 
   getMatchById: baseProcedure
     .input(z.object({ id: z.string() }))
-    .query(async ({ input }) => {
-      const match = await db.query.matches.findFirst({
+    .query(async ({ ctx, input }) => {
+      const match = await ctx.db.query.matches.findFirst({
         where: eq(matches.id, input.id),
         with: {
           homeTeam: true,
@@ -105,9 +105,9 @@ export const matchesRouter = createTRPCRouter({
       return match;
     }),
 
-  getWeeks: baseProcedure.query(async () => {
+  getWeeks: baseProcedure.query(async ({ ctx }) => {
     // Get all available weeks
-    const result = await db
+    const result = await ctx.db
       .select({ week: matches.week })
       .from(matches)
       .groupBy(matches.week)
