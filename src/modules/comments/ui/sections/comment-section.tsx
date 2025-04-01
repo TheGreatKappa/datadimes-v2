@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { useAuth } from "@clerk/nextjs";
-import { ReplyIcon, ThumbsUpIcon } from "lucide-react";
+import { ReplyIcon } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 
 interface CommentSectionProps {
