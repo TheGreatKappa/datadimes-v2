@@ -1,7 +1,12 @@
-export default function StandingsPage() {
+import { StandingsView } from "@/modules/standings/ui/views/standings-view";
+import { HydrateClient, trpc } from "@/trpc/server";
+
+const Page = async () => {
   return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold">Standings</h1>
-    </div>
+    <HydrateClient>
+      <StandingsView />
+    </HydrateClient>
   );
-}
+};
+
+export default Page;
