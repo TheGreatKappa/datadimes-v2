@@ -13,7 +13,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/trpc/client";
 
-export default function StandingsTable() {
+export const StandingsTable = () => {
   const { data: standings, isLoading } = trpc.teams.getStandings.useQuery();
   const [activeConference, setActiveConference] = useState<string>("AFC");
 
@@ -138,4 +138,4 @@ export default function StandingsTable() {
       </CardContent>
     </Card>
   );
-}
+};

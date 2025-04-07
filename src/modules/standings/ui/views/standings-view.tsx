@@ -1,4 +1,4 @@
-import StandingsTable from "../components/standings-table";
+import { StandingsTable } from "../components/standings-table";
 
 export const StandingsView = () => {
   return (
