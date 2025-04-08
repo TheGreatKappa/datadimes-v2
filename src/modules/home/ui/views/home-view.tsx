@@ -3,7 +3,6 @@
 import { trpc } from "@/trpc/client";
 import { WelcomeSection } from "../sections/welcome-section";
 import { HomeTabs } from "../sections/home-tab";
-import { FavoriteTeamCTA } from "../sections/favourite-team-cta";
 import { useAuth } from "@clerk/nextjs";
 
 export const HomeView = () => {
@@ -28,7 +27,6 @@ export const HomeView = () => {
     <div className="container mx-auto px-4 py-8">
       <WelcomeSection userData={userData} favoriteTeam={favoriteTeam} />
       <HomeTabs />
-      <FavoriteTeamCTA favoriteTeam={favoriteTeam} />
     </div>
   );
 };

@@ -31,7 +31,7 @@ export function WelcomeSection({
                 Welcome back, {userData.name || "Fan"}!
               </h1>
               {favoriteTeam ? (
-                <p className="text-xl mb-6">
+                <p className="text-xl mb-3">
                   Your team, the {favoriteTeam.city} {favoriteTeam.name}, is
                   ready for game day.
                 </p>

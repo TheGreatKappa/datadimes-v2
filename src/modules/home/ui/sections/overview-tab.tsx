@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Trophy, TrendingUp, Loader2 } from "lucide-react";
+import { StandingsSnapshot } from "../components/standings-snapshot";
 import { trpc } from "@/trpc/client";
 import { format } from "date-fns";
 
@@ -173,35 +174,7 @@ export function OverviewTab() {
           <CardDescription>Current division leaders</CardDescription>
         </CardHeader>
         <CardContent className="flex-grow">
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-sm font-medium mb-3">AFC</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span>East: Buffalo Bills</span>
-                  <Badge className="bg-black text-white">7-2</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>North: Baltimore Ravens</span>
-                  <Badge className="bg-black text-white">8-1</Badge>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium mb-3">NFC</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span>East: Philadelphia Eagles</span>
-                  <Badge className="bg-black text-white">7-2</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>West: San Francisco 49ers</span>
-                  <Badge className="bg-black text-white">6-3</Badge>
-                </div>
-              </div>
-            </div>
-          </div>
+          <StandingsSnapshot />
         </CardContent>
         <CardFooter className="mt-auto pt-4">
           <Button variant="outline" className="w-full" asChild>
