@@ -4,11 +4,11 @@ import { HydrateClient, trpc } from "@/trpc/server";
 export default async function MatchesPage() {
   await trpc.matches.getWeeks.prefetch();
 
-  await trpc.matches.getMatches.prefetch({ week: 1 });
+  await trpc.matches.getMatches.prefetch({ week: 9 });
 
   return (
     <HydrateClient>
-      <MatchesMainView defaultWeek={1} />
+      <MatchesMainView defaultWeek={9} />
     </HydrateClient>
   );
 }

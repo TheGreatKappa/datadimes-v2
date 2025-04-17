@@ -10,21 +10,66 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Trophy, TrendingUp, Loader2 } from "lucide-react";
 import { StandingsSnapshot } from "../components/standings-snapshot";
 import { trpc } from "@/trpc/client";
 import { format } from "date-fns";
+import { useEffect, useState } from "react";
 
 export function OverviewTab() {
+  // First, get all available weeks to determine the current/upcoming week
+  const { data: weeks, isLoading: weeksLoading } =
+    trpc.matches.getWeeks.useQuery();
+  const [selectedWeek, setSelectedWeek] = useState<number | undefined>(
+    undefined
+  );
+
+  // Find the first week that doesn't have scores yet (future games)
+  // or default to week 9 as specified
+  useEffect(() => {
+    if (weeks && weeks.length > 0) {
+      // Find matches for each week to determine which one is upcoming
+      const determineUpcomingWeek = async () => {
+        // Default to week 9 if available
+        if (weeks.includes(9)) {
+          setSelectedWeek(9);
+        } else {
+          // Otherwise find first week without completed games
+          // This might require additional API calls to check match status
+          // For now we'll set a reasonable default
+          const currentWeek =
+            new Date().getMonth() >= 8
+              ? Math.floor(
+                  (new Date().getTime() - new Date("2025-09-04").getTime()) /
+                    (7 * 24 * 60 * 60 * 1000)
+                ) + 1
+              : 9;
+
+          // Ensure the week exists in our data
+          const validWeek = weeks.includes(currentWeek)
+            ? currentWeek
+            : weeks[0];
+          setSelectedWeek(validWeek);
+        }
+      };
+
+      determineUpcomingWeek();
+    }
+  }, [weeks]);
+
+  // Query matches for the selected week
   const { data: matches, isLoading: matchesLoading } =
-    trpc.matches.getMatches.useQuery({
-      // Get current or next week's matches
-      // You could add logic to determine the current week
-    });
+    trpc.matches.getMatches.useQuery(
+      { week: selectedWeek },
+      { enabled: selectedWeek !== undefined }
+    );
 
   // Take just the first 3 matches for the overview
   const upcomingMatches = matches?.slice(0, 3);
+
+  // Combined loading state
+  const isLoading =
+    weeksLoading || matchesLoading || selectedWeek === undefined;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -34,10 +79,14 @@ export function OverviewTab() {
             <CalendarDays className="h-5 w-5" />
             <CardTitle>Upcoming Matches</CardTitle>
           </div>
-          <CardDescription>This week&apos;s key matchups</CardDescription>
+          <CardDescription>
+            {selectedWeek
+              ? `Week ${selectedWeek} matchups`
+              : "Loading matchups..."}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex-grow">
-          {matchesLoading ? (
+          {isLoading ? (
             <div className="flex justify-center py-8">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
