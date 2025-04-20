@@ -6,6 +6,7 @@ import {
   varchar,
   timestamp,
   text,
+  numeric,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -114,6 +115,127 @@ export const comments = pgTable(
   ]
 );
 
+export const predictionData = pgTable("prediction_data", {
+  id: serial("id").primaryKey(),
+  season: integer("season").notNull(),
+  week: integer("week").notNull(),
+  homeTeamId: integer("home_team_id")
+    .notNull()
+    .references(() => teams.id),
+  awayTeamId: integer("away_team_id")
+    .notNull()
+    .references(() => teams.id),
+  homeScore: integer("home_score"),
+  awayScore: integer("away_score"),
+  homeTeamWin: integer("home_team_win"),
+
+  // EPA and other metrics
+  ewmaDynamicWindowRushingOffenseHome: numeric(
+    "ewma_dynamic_window_rushing_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowPassingOffenseHome: numeric(
+    "ewma_dynamic_window_passing_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowRushingDefenseHome: numeric(
+    "ewma_dynamic_window_rushing_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowPassingDefenseHome: numeric(
+    "ewma_dynamic_window_passing_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaInterceptionOffenseHome: numeric(
+    "ewma_dynamic_window_epa_interception_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaFumbleOffenseHome: numeric(
+    "ewma_dynamic_window_epa_fumble_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaInterceptionDefenseHome: numeric(
+    "ewma_dynamic_window_epa_interception_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaFumbleDefenseHome: numeric(
+    "ewma_dynamic_window_epa_fumble_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowThirdDownConversionRateOffenseHome: numeric(
+    "ewma_dynamic_window_third_down_conversion_rate_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowFourthDownConversionRateOffenseHome: numeric(
+    "ewma_dynamic_window_fourth_down_conversion_rate_offense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowThirdDownConversionRateDefenseHome: numeric(
+    "ewma_dynamic_window_third_down_conversion_rate_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowFourthDownConversionRateDefenseHome: numeric(
+    "ewma_dynamic_window_fourth_down_conversion_rate_defense_home",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowRushingOffenseAway: numeric(
+    "ewma_dynamic_window_rushing_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowPassingOffenseAway: numeric(
+    "ewma_dynamic_window_passing_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowRushingDefenseAway: numeric(
+    "ewma_dynamic_window_rushing_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowPassingDefenseAway: numeric(
+    "ewma_dynamic_window_passing_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaInterceptionOffenseAway: numeric(
+    "ewma_dynamic_window_epa_interception_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaFumbleOffenseAway: numeric(
+    "ewma_dynamic_window_epa_fumble_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaInterceptionDefenseAway: numeric(
+    "ewma_dynamic_window_epa_interception_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowEpaFumbleDefenseAway: numeric(
+    "ewma_dynamic_window_epa_fumble_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowThirdDownConversionRateOffenseAway: numeric(
+    "ewma_dynamic_window_third_down_conversion_rate_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowFourthDownConversionRateOffenseAway: numeric(
+    "ewma_dynamic_window_fourth_down_conversion_rate_offense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowThirdDownConversionRateDefenseAway: numeric(
+    "ewma_dynamic_window_third_down_conversion_rate_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  ewmaDynamicWindowFourthDownConversionRateDefenseAway: numeric(
+    "ewma_dynamic_window_fourth_down_conversion_rate_defense_away",
+    { precision: 10, scale: 6 }
+  ),
+  possessionRateHome: numeric("possession_rate_home", {
+    precision: 10,
+    scale: 6,
+  }),
+  possessionRateAway: numeric("possession_rate_away", {
+    precision: 10,
+    scale: 6,
+  }),
+});
+
 export const commentsRelations = relations(comments, ({ one, many }) => ({
   match: one(matches, {
     fields: [comments.matchId],
@@ -155,4 +277,17 @@ export const matchesRelations = relations(matches, ({ one, many }) => ({
     relationName: "awayTeam",
   }),
   comments: many(comments),
+}));
+
+export const predictionDataRelations = relations(predictionData, ({ one }) => ({
+  homeTeam: one(teams, {
+    fields: [predictionData.homeTeamId],
+    references: [teams.id],
+    relationName: "predictionDataHomeTeam",
+  }),
+  awayTeam: one(teams, {
+    fields: [predictionData.awayTeamId],
+    references: [teams.id],
+    relationName: "predictionDataAwayTeam",
+  }),
 }));

@@ -1,7 +1,10 @@
+import { HydrateClient } from "@/trpc/server";
+import { DataView } from "@/modules/data/ui/views/data-view";
+
 export default function DataPage() {
   return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold">Data</h1>
-    </div>
+    <HydrateClient>
+      <DataView />
+    </HydrateClient>
   );
 }
