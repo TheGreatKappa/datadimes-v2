@@ -64,12 +64,21 @@ export function OverviewTab() {
       { enabled: selectedWeek !== undefined }
     );
 
+  // Get sample predictions for the selected week
+  const { data: predictions, isLoading: predictionsLoading } =
+    trpc.predictions.getSamplePredictions.useQuery(
+      { week: selectedWeek, limit: 2 },
+      { enabled: selectedWeek !== undefined }
+    );
+
   // Take just the first 3 matches for the overview
   const upcomingMatches = matches?.slice(0, 3);
 
   // Combined loading state
   const isLoading =
     weeksLoading || matchesLoading || selectedWeek === undefined;
+
+  const isPredictionsLoading = predictionsLoading || selectedWeek === undefined;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -159,53 +168,85 @@ export function OverviewTab() {
           <CardDescription>From our custom prediction model</CardDescription>
         </CardHeader>
         <CardContent className="flex-grow">
-          <div className="space-y-4">
-            <div className="rounded-lg border p-4">
-              <div className="flex justify-between items-center mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-red-600" />
-                  <span className="font-medium">Chiefs</span>
-                </div>
-                <div className="font-bold">27-24</div>
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">Bills</span>
-                  <div className="h-10 w-10 rounded-full bg-blue-600" />
-                </div>
-              </div>
-              <div className="flex items-center gap-2 mt-2">
-                <div className="h-2 bg-slate-200 rounded-full flex-1">
-                  <div
-                    className="h-2 bg-red-600 rounded-full"
-                    style={{ width: "58%" }}
-                  ></div>
-                </div>
-                <span className="text-xs font-medium">58%</span>
-              </div>
+          {isPredictionsLoading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
+          ) : predictions && predictions.length > 0 ? (
+            <div className="space-y-4">
+              {predictions.map((prediction) => {
+                const homeWinProb = Number(prediction.homeWinProbability);
+                const awayWinProb = Number(prediction.awayWinProbability);
 
-            <div className="rounded-lg border p-4">
-              <div className="flex justify-between items-center mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-green-600" />
-                  <span className="font-medium">Eagles</span>
-                </div>
-                <div className="font-bold">31-28</div>
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">Cowboys</span>
-                  <div className="h-10 w-10 rounded-full bg-blue-800" />
-                </div>
-              </div>
-              <div className="flex items-center gap-2 mt-2">
-                <div className="h-2 bg-slate-200 rounded-full flex-1">
-                  <div
-                    className="h-2 bg-green-600 rounded-full"
-                    style={{ width: "53%" }}
-                  ></div>
-                </div>
-                <span className="text-xs font-medium">53%</span>
-              </div>
+                // Determine projected winner
+                const isHomeTeamFavored = homeWinProb >= awayWinProb;
+                const favoredTeam = isHomeTeamFavored
+                  ? prediction.homeTeamName
+                  : prediction.awayTeamName;
+                const favoredTeamColor = isHomeTeamFavored
+                  ? prediction.homeTeamColor
+                  : prediction.awayTeamColor;
+                const winProbability = isHomeTeamFavored
+                  ? homeWinProb
+                  : awayWinProb;
+
+                return (
+                  <div key={prediction.id} className="rounded-lg border p-4">
+                    <div className="flex justify-between items-center mb-2">
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="h-10 w-10 rounded-full"
+                          style={{ backgroundColor: prediction.homeTeamColor }}
+                        />
+                        <span className="font-medium">
+                          {prediction.homeTeamName}
+                        </span>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {format(new Date(prediction.date), "MMM d, HH:mm")}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">
+                          {prediction.awayTeamName}
+                        </span>
+                        <div
+                          className="h-10 w-10 rounded-full"
+                          style={{ backgroundColor: prediction.awayTeamColor }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="h-2 bg-slate-200 rounded-full flex-1">
+                        <div
+                          className="h-2 rounded-full"
+                          style={{
+                            width: `${winProbability}%`,
+                            backgroundColor: favoredTeamColor,
+                          }}
+                        ></div>
+                      </div>
+                      <span className="text-xs font-medium">
+                        {winProbability.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xs text-center text-muted-foreground">
+                      <span
+                        className="font-medium"
+                        style={{ color: favoredTeamColor }}
+                      >
+                        {favoredTeam}
+                      </span>{" "}
+                      projected to win
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          ) : (
+            <div className="text-center py-6 text-muted-foreground">
+              No predictions available
+            </div>
+          )}
         </CardContent>
         <CardFooter className="mt-auto pt-4">
           <Button variant="outline" className="w-full" asChild>

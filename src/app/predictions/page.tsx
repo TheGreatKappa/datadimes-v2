@@ -1,7 +1,10 @@
-export default function PredictionsPage() {
+import { HydrateClient } from "@/trpc/server";
+import { PredictionsView } from "@/modules/predictions/ui/views/predictions-view";
+
+export default function DataPage() {
   return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold">Predictions</h1>
-    </div>
+    <HydrateClient>
+      <PredictionsView />
+    </HydrateClient>
   );
 }

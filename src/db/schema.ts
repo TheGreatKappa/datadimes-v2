@@ -1,6 +1,7 @@
 import {
   integer,
   foreignKey,
+  primaryKey,
   pgTable,
   serial,
   varchar,
@@ -236,6 +237,74 @@ export const predictionData = pgTable("prediction_data", {
   }),
 });
 
+export const predictions = pgTable(
+  "predictions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    homeTeamId: integer("home_team_id")
+      .notNull()
+      .references(() => teams.id),
+    awayTeamId: integer("away_team_id")
+      .notNull()
+      .references(() => teams.id),
+    homeWinProbability: numeric("home_win_probability", {
+      precision: 5,
+      scale: 2,
+    }).notNull(),
+    awayWinProbability: numeric("away_win_probability", {
+      precision: 5,
+      scale: 2,
+    }).notNull(),
+    predictedWinner: integer("predicted_winner")
+      .notNull()
+      .references(() => teams.id),
+    upvotes: integer("upvotes").default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.matchId],
+      foreignColumns: [matches.id],
+      name: "prediction_match_fk",
+    }),
+    foreignKey({
+      columns: [t.homeTeamId],
+      foreignColumns: [teams.id],
+      name: "prediction_home_team_fk",
+    }),
+    foreignKey({
+      columns: [t.awayTeamId],
+      foreignColumns: [teams.id],
+      name: "prediction_away_team_fk",
+    }),
+    foreignKey({
+      columns: [t.predictedWinner],
+      foreignColumns: [teams.id],
+      name: "prediction_winner_team_fk",
+    }),
+  ]
+);
+
+export const userVotes = pgTable(
+  "user_votes",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    predictionId: uuid("prediction_id")
+      .notNull()
+      .references(() => predictions.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.predictionId] }),
+  })
+);
+
 export const commentsRelations = relations(comments, ({ one, many }) => ({
   match: one(matches, {
     fields: [comments.matchId],
@@ -289,5 +358,38 @@ export const predictionDataRelations = relations(predictionData, ({ one }) => ({
     fields: [predictionData.awayTeamId],
     references: [teams.id],
     relationName: "predictionDataAwayTeam",
+  }),
+}));
+
+export const predictionsRelations = relations(predictions, ({ one }) => ({
+  match: one(matches, {
+    fields: [predictions.matchId],
+    references: [matches.id],
+  }),
+  homeTeam: one(teams, {
+    fields: [predictions.homeTeamId],
+    references: [teams.id],
+    relationName: "predictionHomeTeam",
+  }),
+  awayTeam: one(teams, {
+    fields: [predictions.awayTeamId],
+    references: [teams.id],
+    relationName: "predictionAwayTeam",
+  }),
+  predictedWinner: one(teams, {
+    fields: [predictions.predictedWinner],
+    references: [teams.id],
+    relationName: "predictionWinner",
+  }),
+}));
+
+export const userVotesRelations = relations(userVotes, ({ one }) => ({
+  user: one(users, {
+    fields: [userVotes.userId],
+    references: [users.id],
+  }),
+  prediction: one(predictions, {
+    fields: [userVotes.predictionId],
+    references: [predictions.id],
   }),
 }));

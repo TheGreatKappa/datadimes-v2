@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { HydrateClient } from "@/trpc/server";
 import { CommentSection } from "@/modules/comments/ui/sections/comment-section";
+import { MatchPrediction } from "../components/match-prediction";
 
 interface MatchesSingularViewProps {
   matchId: string;
@@ -41,6 +42,11 @@ export const MatchesSingularView = async ({
             {format(new Date(match.date), "EEEE, MMMM d, yyyy h:mm a")}
           </p>
         </div>
+
+        {/* Prediction Component */}
+        <HydrateClient>
+          <MatchPrediction matchId={matchId} />
+        </HydrateClient>
 
         <div className="mb-8 overflow-hidden rounded-lg border bg-card shadow">
           <div className="bg-muted/50 p-4 text-center">
